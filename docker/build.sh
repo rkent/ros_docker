@@ -1,0 +1,32 @@
+#!/bin/bash
+
+set -x
+SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
+
+# Parameter #1: base variant to load.
+DISTRO="${1:-rolling}"
+VARIANT="${2:-ros-base}"
+GITCONFIG="$(cat ~/.gitconfig || '')"
+PIP_REQUIREMENTS="$(cat pip_requirements.txt || '')"
+APT_REQUIREMENTS="$(cat apt_requirements.txt || '')"
+BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
+ROSENTRYPOINT="$(cat $SCRIPT_DIR/image/ros_entrypoint.sh || '')"
+
+# copy the workspace files so that build can install them.
+rm -rf .packages
+mkdir -p .packages
+cp --parents -R ./**/package.xml .packages
+
+docker build -f $SCRIPT_DIR/image/Dockerfile \
+  --build-arg DISTRO=${DISTRO} \
+  --build-arg USERNAME=$(whoami) \
+  --build-arg UID=$(id -u) --build-arg GID=$(id -g) \
+  --build-arg VARIANT=${VARIANT} -t ros-local:${DISTRO}-${VARIANT} \
+  --build-arg PIP_REQUIREMENTS="${PIP_REQUIREMENTS}" \
+  --build-arg APT_REQUIREMENTS="${APT_REQUIREMENTS}" \
+  --build-arg GITCONFIG="${GITCONFIG}" \
+  --build-arg BASHRC="${BASHRC}" \
+  --build-arg ROSENTRYPOINT="${ROSENTRYPOINT}" \
+  --progress=plain \
+  .
+rm -rf .packages

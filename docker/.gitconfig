@@ -1,0 +1,5 @@
+[user]
+	email = kent@caspia.com
+	name = R Kent James
+[core]
+	excludesfile = /home/kent/.gitignore
