@@ -18,7 +18,7 @@ ARG ROSENTRYPOINT
 
 RUN echo DISTRO:$DISTRO VARIANT:$VARIANT
 RUN apt update && apt install -y \
-  less git nano sudo python-is-python3 python3-venv iproute2 iputils-ping python3-pip openssh-server \
+  less git nano sudo python-is-python3 python3-venv iproute2 iputils-ping python3-pip \
   ${APT_REQUIREMENTS}
 RUN apt upgrade -y 
 # Install pip packages, pyyaml is a dummy to prevent errors.
