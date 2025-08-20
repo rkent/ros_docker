@@ -20,6 +20,7 @@ if [ -z "$_PACKAGES" ]; then
   echo "No packages found, skipping copy."
 else
   cp --parents $_PACKAGES .packages/
+  rm -rf .packages/install
 fi
 
 docker build -f $SCRIPT_DIR/image/Dockerfile \
