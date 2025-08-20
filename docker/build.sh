@@ -7,15 +7,20 @@ SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
 DISTRO="${1:-rolling}"
 VARIANT="${2:-ros-base}"
 GITCONFIG="$(cat ~/.gitconfig || '')"
-PIP_REQUIREMENTS="$(cat pip_requirements.txt || '')"
-APT_REQUIREMENTS="$(cat apt_requirements.txt || '')"
+PIP_REQUIREMENTS="$(cat pip_requirements.txt)"
+APT_REQUIREMENTS="$(cat apt_requirements.txt)"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
 ROSENTRYPOINT="$(cat $SCRIPT_DIR/image/ros_entrypoint.sh || '')"
 
 # copy the workspace files so that build can install them.
 rm -rf .packages
 mkdir -p .packages
-cp --parents -R ./**/package.xml .packages
+_PACKAGES=$(shopt -s globstar nullglob && ls **/package.xml)
+if [ -z "$_PACKAGES" ]; then
+  echo "No packages found, skipping copy."
+else
+  cp --parents $_PACKAGES .packages/
+fi
 
 docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg DISTRO=${DISTRO} \
@@ -28,5 +33,6 @@ docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg BASHRC="${BASHRC}" \
   --build-arg ROSENTRYPOINT="${ROSENTRYPOINT}" \
   --progress=plain \
+  --no-cache \
   .
 rm -rf .packages

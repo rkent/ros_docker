@@ -18,15 +18,14 @@ ARG ROSENTRYPOINT
 
 RUN echo DISTRO:$DISTRO VARIANT:$VARIANT
 RUN apt update && apt install -y \
-  less git nano sudo python-is-python3 python3-venv iproute2 iputils-ping python3-pip \
+  less git nano sudo python-is-python3 python3-venv iproute2 iputils-ping python3-pip openssh-server \
   ${APT_REQUIREMENTS}
 RUN apt upgrade -y 
 # Install pip packages, pyyaml is a dummy to prevent errors.
-RUN pip install --no-cache-dir --break-system-packages pyyaml ${PIP_REQUIREMENTS} || \
-  pip install --no-cache-dir pyyaml ${PIP_REQUIREMENTS}
+RUN pip install --no-cache-dir --break-system-packages pyyaml ${PIP_REQUIREMENTS}
 
 # RUN apt install -y ros-$DISTRO-$VARIANT ros-dev-tools
-#RUN rosdep init
+RUN rosdep init
 
 RUN userdel -r ubuntu || true
 RUN groupadd --gid ${USER_GID} $USERNAME && useradd -s /bin/bash --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} \
@@ -54,7 +53,7 @@ RUN rosdep update
 
 # Install ros workspace dependencies from a copied package.xml
 # COPY --chown=$USER_UID:$USER_GID .packages/ /tmp/packages/
-RUN --mount=type=bind,source=packages/,target=/tmp/packages rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} || true
+RUN --mount=type=bind,source=.packages/,target=/tmp/packages rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} || true
 
 # Remove the workspace files after installing dependencies
 # RUN rm -rf /tmp/packages
