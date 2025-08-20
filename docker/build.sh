@@ -10,6 +10,12 @@ GITCONFIG="$(cat ~/.gitconfig || '')"
 PIP_REQUIREMENTS="$(cat pip_requirements.txt)"
 APT_REQUIREMENTS="$(cat apt_requirements.txt)"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
+if [ -f extra_bashrc.txt ]; then
+  EXTRA_BASHRC="$(cat extra_bashrc.txt)"
+else
+  EXTRA_BASHRC=""
+fi
+BASHRC="${BASHRC}\n${EXTRA_BASHRC}"
 ROSENTRYPOINT="$(cat $SCRIPT_DIR/image/ros_entrypoint.sh || '')"
 
 # copy the workspace files so that build can install them.

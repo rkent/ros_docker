@@ -45,7 +45,6 @@ USER ${USERNAME}
 
 RUN echo "${GITCONFIG}" > /home/${USERNAME}/.gitconfig
 RUN echo "${BASHRC}" > /home/${USERNAME}/.bashrc
-
 # Get rid of of opening sudo message.
 RUN touch ~/.sudo_as_admin_successful
 
