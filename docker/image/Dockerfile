@@ -24,8 +24,8 @@ RUN apt upgrade -y
 # Install pip packages, pyyaml is a dummy to prevent errors.
 RUN pip install --no-cache-dir --break-system-packages pyyaml ${PIP_REQUIREMENTS}
 
-# RUN apt install -y ros-$DISTRO-$VARIANT ros-dev-tools
-RUN rosdep init
+# This does not seem to be needed anymore, but leaving it here for now.
+# RUN rosdep init
 
 RUN userdel -r ubuntu || true
 RUN groupadd --gid ${USER_GID} $USERNAME && useradd -s /bin/bash --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} \

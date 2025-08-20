@@ -7,6 +7,6 @@ RANDOM_NUM=$(( (RANDOM) + 1 ))
 HOSTNAME=${DISTRO}-${VARIANT}-${RANDOM_NUM}
 docker run -it --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume ./:/workspace \
-  --net=host \
+  --net=host --ipc=host --pid=host \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
   ros-local:${DISTRO}-${VARIANT}
