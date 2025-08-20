@@ -9,4 +9,5 @@ docker run -it --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume ./:/workspace \
   --net=host --ipc=host --pid=host \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
+  ${EXTRA_RUN_ARGS:-} \
   ros-local:${DISTRO}-${VARIANT}

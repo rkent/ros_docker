@@ -34,5 +34,6 @@ docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg BASHRC="${BASHRC}" \
   --build-arg ROSENTRYPOINT="${ROSENTRYPOINT}" \
   --progress=plain \
+  ${EXTRA_BUILD_ARGS:-} \
   .
 rm -rf .packages
