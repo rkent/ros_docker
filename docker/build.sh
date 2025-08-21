@@ -1,5 +1,5 @@
 #!/bin/bash
-if [ -f extra_build.bash } then source extra_build.bash; fi
+if [ -f extra_build.bash ] then source extra_build.bash; fi
 
 set -x
 SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`

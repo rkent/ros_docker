@@ -1,6 +1,6 @@
 #!/bin/bash
 # Parameter #1: base variant to load.
-if [ -f extra_run.bash } then source extra_run.bash; fi
+if [ -f extra_run.bash ] then source extra_run.bash; fi
 DISTRO=${1:-rolling}
 VARIANT=${2:-ros-base}
 
