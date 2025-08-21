@@ -1,4 +1,5 @@
 #!/bin/bash
+if [ -f extra_build.bash } then source extra_build.bash; fi
 
 set -x
 SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
@@ -10,8 +11,8 @@ GITCONFIG="$(cat ~/.gitconfig || '')"
 PIP_REQUIREMENTS="$(cat pip_requirements.txt)"
 APT_REQUIREMENTS="$(cat apt_requirements.txt)"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
-if [ -f extra_bashrc.txt ]; then
-  EXTRA_BASHRC="$(cat extra_bashrc.txt)"
+if [ -f extra_bashrc.bash ]; then
+  EXTRA_BASHRC="$(cat extra_bashrc.bash)"
 else
   EXTRA_BASHRC=""
 fi
