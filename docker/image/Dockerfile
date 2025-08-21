@@ -15,6 +15,7 @@ ARG USER_GID=${GID}
 ARG GPIO_ID
 ARG BASHRC
 ARG ROSENTRYPOINT
+ARG EXTRA_BUILD_RUN=""
 
 RUN echo DISTRO:$DISTRO VARIANT:$VARIANT
 RUN apt update && apt install -y \
@@ -40,6 +41,8 @@ RUN chown $USER_UID:$USER_GID /workspace
 #RUN usermod -a -G gpio ${USERNAME}
 
 RUN echo "${ROSENTRYPOINT}" > /ros_entrypoint.sh
+
+RUN ${EXTRA_BUILD_RUN}
 
 USER ${USERNAME}
 
