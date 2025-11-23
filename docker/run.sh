@@ -4,6 +4,7 @@ set -x
 if [ -f extra_run.bash ]; then source extra_run.bash; fi
 DISTRO=${1:-rolling}
 VARIANT=${2:-ros-base}
+ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
 
 RANDOM_NUM=$(( (RANDOM) + 1 ))
 HOSTNAME=${DISTRO}-${VARIANT}-${RANDOM_NUM}
@@ -12,5 +13,6 @@ docker run -it --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume /home/kent/.ros:/home/$(whoami)/.ros \
   --net=host --ipc=host --pid=host \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
+  -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID} \
   ${EXTRA_RUN_ARGS:-} \
   ros-local:${DISTRO}-${VARIANT}
