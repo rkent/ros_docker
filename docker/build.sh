@@ -30,6 +30,10 @@ else
   rm -rf .packages/install
 fi
 
+PIP_FIX="--break-system-packages"
+if [[ $DISTRO == "humble" ]]; then
+  PIP_FIX=""
+fi
 docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg DISTRO=${DISTRO} \
   --build-arg USERNAME=$(whoami) \
@@ -41,6 +45,7 @@ docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg BASHRC="${BASHRC}" \
   --build-arg ROSENTRYPOINT="${ROSENTRYPOINT}" \
   --build-arg EXTRA_BUILD_RUN="${EXTRA_BUILD_RUN:-}" \
+  --build-arg PIP_FIX="${PIP_FIX}" \
   --build-arg CACHEBUST=$(date +%s) \
   --progress=plain \
   ${EXTRA_BUILD_ARGS:-} \

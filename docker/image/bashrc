@@ -2,7 +2,7 @@
 BOLDRED="\e[1;31m"
 BOLDYELLOW="\e[01;33m"
 ENDCOLOR="\e[0m"
-PS1="${BOLDRED}${debian_chroot:+($debian_chroot)}\u@${BOLDYELLOW}\h:${BOLDRED}\w $ ${ENDCOLOR}"
+PS1="\[${BOLDRED}\]\u@\[${BOLDYELLOW}\]\h:\[${BOLDRED}\]\w \$ \[${ENDCOLOR}\]"
 
 export LS_OPTS='--color=auto'
 alias ls='ls ${LS_OPTS}'

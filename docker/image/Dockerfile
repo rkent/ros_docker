@@ -11,6 +11,9 @@ ARG GID=1000
 ARG USER_UID=${UID}
 ARG USER_GID=${GID}
 ARG GPIO_ID
+ARG BASHRC
+ARG ROSENTRYPOINT
+ARG PIP_FIX="--break-system-packages"
 
 RUN echo DISTRO:$DISTRO VARIANT:$VARIANT
 
@@ -22,7 +25,7 @@ RUN apt upgrade -y
 
 # Install pip packages, pyyaml is a dummy to prevent errors.
 ARG PIP_REQUIREMENTS=""
-RUN pip install --no-cache-dir --break-system-packages pyyaml ${PIP_REQUIREMENTS}
+RUN pip install --no-cache-dir ${PIP_FIX} pyyaml ${PIP_REQUIREMENTS}
 
 # This does not seem to be needed anymore, but leaving it here for now.
 # RUN rosdep init
@@ -41,6 +44,9 @@ RUN chown $USER_UID:$USER_GID /workspace
 
 ARG ROSENTRYPOINT
 RUN echo "${ROSENTRYPOINT}" > /ros_entrypoint.sh
+
+ARG EXTRA_BUILD_RUN=""
+RUN ${EXTRA_BUILD_RUN}
 
 USER ${USERNAME}
 
