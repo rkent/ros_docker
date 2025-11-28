@@ -45,9 +45,6 @@ RUN chown $USER_UID:$USER_GID /workspace
 ARG ROSENTRYPOINT
 RUN echo "${ROSENTRYPOINT}" > /ros_entrypoint.sh
 
-ARG EXTRA_BUILD_RUN=""
-RUN ${EXTRA_BUILD_RUN}
-
 USER ${USERNAME}
 
 RUN echo "${GITCONFIG}" > /home/${USERNAME}/.gitconfig
@@ -55,7 +52,6 @@ ARG BASHRC
 RUN echo "${BASHRC}" > /home/${USERNAME}/.bashrc
 # Get rid of of opening sudo message.
 RUN touch ~/.sudo_as_admin_successful
-
 
 # Install ros workspace dependencies from a copied package.xml
 RUN rosdep update
