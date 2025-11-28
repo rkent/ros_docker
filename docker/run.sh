@@ -11,6 +11,7 @@ HOSTNAME=${DISTRO}-${VARIANT}-${RANDOM_NUM}
 docker run -it --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume ./:/workspace \
   --volume /home/kent/.ros:/home/$(whoami)/.ros \
+  --volume /dev/shm:/dev/shm \
   --net=host --ipc=host --pid=host \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
   -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID} \
