@@ -15,6 +15,12 @@ ARG BASHRC
 ARG ROSENTRYPOINT
 ARG PIP_FIX="--break-system-packages"
 
+ARG EARLY_BUILD_RUN=""
+RUN echo "#!/bin/bash" > early_build_run.sh
+RUN echo "${EARLY_BUILD_RUN}" >> early_build_run.sh
+RUN chmod +x early_build_run.sh
+RUN ./early_build_run.sh
+
 RUN echo DISTRO:$DISTRO VARIANT:$VARIANT
 
 ARG APT_REQUIREMENTS=""
@@ -59,11 +65,11 @@ COPY --chown=$USER_UID:$USER_GID .packages/ /tmp/packages/
 RUN --mount=type=bind,source=.packages/,target=/tmp/packages rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} || true
 
 USER root
-ARG EXTRA_BUILD_RUN=""
-RUN echo "#!/bin/bash" > extra_build_run.sh
-RUN echo "${EXTRA_BUILD_RUN}" >> extra_build_run.sh
-RUN chmod +x extra_build_run.sh
-RUN ./extra_build_run.sh
+ARG LATE_BUILD_RUN=""
+RUN echo "#!/bin/bash" > late_build_run.sh
+RUN echo "${LATE_BUILD_RUN}" >> late_build_run.sh
+RUN chmod +x late_build_run.sh
+RUN ./late_build_run.sh
 
 USER ${USERNAME}
 WORKDIR /workspace

@@ -44,7 +44,8 @@ docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg GITCONFIG="${GITCONFIG}" \
   --build-arg BASHRC="${BASHRC}" \
   --build-arg ROSENTRYPOINT="${ROSENTRYPOINT}" \
-  --build-arg EXTRA_BUILD_RUN="${EXTRA_BUILD_RUN:-}" \
+  --build-arg EARLY_BUILD_RUN="${EARLY_BUILD_RUN:-}" \
+  --build-arg LATE_BUILD_RUN="${LATE_BUILD_RUN:-}" \
   --build-arg PIP_FIX="${PIP_FIX}" \
   --build-arg CACHEBUST=$(date +%s) \
   --progress=plain \
