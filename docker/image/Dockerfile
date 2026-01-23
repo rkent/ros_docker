@@ -11,7 +11,7 @@ ARG GID=1000
 ARG USER_UID=${UID}
 ARG USER_GID=${GID}
 ARG GPIO_ID
-ARG BASHRC
+# ARG BASHRC
 ARG ROSENTRYPOINT
 ARG PIP_FIX="--break-system-packages"
 
@@ -54,8 +54,6 @@ RUN echo "${ROSENTRYPOINT}" > /ros_entrypoint.sh
 USER ${USERNAME}
 
 RUN echo "${GITCONFIG}" > /home/${USERNAME}/.gitconfig
-ARG BASHRC
-RUN echo "${BASHRC}" > /home/${USERNAME}/.bashrc
 # Get rid of of opening sudo message.
 RUN touch ~/.sudo_as_admin_successful
 
@@ -63,6 +61,9 @@ RUN touch ~/.sudo_as_admin_successful
 RUN rosdep update
 COPY --chown=$USER_UID:$USER_GID .packages/ /tmp/packages/
 RUN --mount=type=bind,source=.packages/,target=/tmp/packages rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} || true
+
+ARG BASHRC
+RUN echo "${BASHRC}" > /home/${USERNAME}/.bashrc
 
 USER root
 ARG LATE_BUILD_RUN=""

@@ -13,6 +13,7 @@ docker run -it --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume /home/kent/.ros:/home/$(whoami)/.ros \
   --volume /dev/shm:/dev/shm \
   --net=host --ipc=host --pid=host \
+  --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
   -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID} \
   ${EXTRA_RUN_ARGS:-} \

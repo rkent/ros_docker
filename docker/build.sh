@@ -22,7 +22,7 @@ ROSENTRYPOINT="$(cat $SCRIPT_DIR/image/ros_entrypoint.sh || '')"
 # copy the workspace files so that build can install them.
 rm -rf .packages
 mkdir -p .packages
-_PACKAGES=$(shopt -s globstar nullglob && ls **/package.xml)
+_PACKAGES=$(find -L . -name "package.xml")
 if [ -z "$_PACKAGES" ]; then
   echo "No packages found, skipping copy."
 else
