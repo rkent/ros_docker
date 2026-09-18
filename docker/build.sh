@@ -5,7 +5,7 @@ set -x
 SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
 
 # Parameter #1: base variant to load.
-DISTRO="${1:-rolling}"
+DISTRO="${1:-kilted}"
 VARIANT="${2:-ros-base}"
 GITCONFIG="$(cat ~/.gitconfig || '')"
 PIP_REQUIREMENTS="$(cat pip_requirements.txt)"
@@ -20,9 +20,13 @@ BASHRC="${BASHRC}\n${EXTRA_BASHRC}"
 ROSENTRYPOINT="$(cat $SCRIPT_DIR/image/ros_entrypoint.sh || '')"
 
 # copy the workspace files so that build can install them.
+# Exclude any package.xml under a build/install/log directory (colcon
+# output can live nested inside a source repo, not just at the workspace
+# root), otherwise rosdep sees both the source and installed copy of a
+# package and errors out on the "duplicate" name.
 rm -rf .packages
 mkdir -p .packages
-_PACKAGES=$(find -L . -name "package.xml")
+_PACKAGES=$(find -L . -name "package.xml" -not -path "*/build/*" -not -path "*/install/*" -not -path "*/log/*")
 if [ -z "$_PACKAGES" ]; then
   echo "No packages found, skipping copy."
 else
