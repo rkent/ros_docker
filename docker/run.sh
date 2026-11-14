@@ -1,5 +1,5 @@
 #!/bin/bash
-# Parameter #1: distro name (default: rolling)
+# Parameter #1: distro name (default: kilted)
 # Parameters #2+: command to execute (optional, defaults to interactive shell)
 # Environment: VARIANT - variant to use (default: ros-base)
 set -x
