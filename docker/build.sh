@@ -1,18 +1,21 @@
 #!/bin/bash
-if [ -f extra_build.bash ]; then source extra_build.bash; fi
+# Workspace-specific config files live in ./config_docker (falls back to ./)
+CONFIG_DIR=config_docker
+if [ ! -d "$CONFIG_DIR" ]; then CONFIG_DIR=.; fi
+if [ -f $CONFIG_DIR/extra_build.bash ]; then source $CONFIG_DIR/extra_build.bash; fi
 
 set -x
 SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
 
 # Parameter #1: base variant to load.
-DISTRO="${1:-kilted}"
+DISTRO="${1:-jazzy}"
 VARIANT="${2:-ros-base}"
 GITCONFIG="$(cat ~/.gitconfig || '')"
-PIP_REQUIREMENTS="$(cat pip_requirements.txt)"
-APT_REQUIREMENTS="$(cat apt_requirements.txt)"
+PIP_REQUIREMENTS="$(cat $CONFIG_DIR/pip_requirements.txt 2>/dev/null)"
+APT_REQUIREMENTS="$(cat $CONFIG_DIR/apt_requirements.txt 2>/dev/null)"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
-if [ -f extra_bashrc.bash ]; then
-  EXTRA_BASHRC="$(cat extra_bashrc.bash)"
+if [ -f $CONFIG_DIR/extra_bashrc.bash ]; then
+  EXTRA_BASHRC="$(cat $CONFIG_DIR/extra_bashrc.bash)"
 else
   EXTRA_BASHRC=""
 fi
