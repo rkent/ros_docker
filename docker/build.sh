@@ -11,8 +11,6 @@ SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
 DISTRO="${1:-jazzy}"
 VARIANT="${2:-ros-base}"
 GITCONFIG="$(cat ~/.gitconfig || '')"
-PIP_REQUIREMENTS="$(cat $CONFIG_DIR/pip_requirements.txt 2>/dev/null)"
-APT_REQUIREMENTS="$(cat $CONFIG_DIR/apt_requirements.txt 2>/dev/null)"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
 if [ -f $CONFIG_DIR/extra_bashrc.bash ]; then
   EXTRA_BASHRC="$(cat $CONFIG_DIR/extra_bashrc.bash)"
@@ -36,6 +34,25 @@ else
   cp --parents $_PACKAGES .packages/
   rm -rf .packages/install
 fi
+
+# Collect apt and pip requirements: workspace-wide ones from $CONFIG_DIR, plus
+# per-package ones from apt_requirements.txt / pip_requirements.txt next to
+# each package.xml. Comments (#...), blank lines and line continuations are
+# dropped, and duplicate entries removed.
+#   $1: requirements file name
+collect_requirements() {
+  local files=()
+  [ -f "$CONFIG_DIR/$1" ] && files+=("$CONFIG_DIR/$1")
+  local pkg
+  for pkg in $_PACKAGES; do
+    [ -f "$(dirname "$pkg")/$1" ] && files+=("$(dirname "$pkg")/$1")
+  done
+  [ ${#files[@]} -eq 0 ] && return
+  echo "Using $1 from: ${files[*]}" >&2
+  sed -e 's/#.*//' -e 's/\\$//' "${files[@]}" | tr -s ' \t' '\n' | awk 'NF && !seen[$0]++' | tr '\n' ' '
+}
+PIP_REQUIREMENTS="$(collect_requirements pip_requirements.txt)"
+APT_REQUIREMENTS="$(collect_requirements apt_requirements.txt)"
 
 PIP_FIX="--break-system-packages"
 if [[ $DISTRO == "humble" ]]; then
