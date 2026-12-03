@@ -4,6 +4,13 @@ BOLDYELLOW="\e[01;33m"
 ENDCOLOR="\e[0m"
 PS1="\[${BOLDRED}\]\u@\[${BOLDYELLOW}\]\h:\[${BOLDRED}\]\w \$ \[${ENDCOLOR}\]"
 
+# ROS and the workspace overlay, as in ros_entrypoint.sh, for shells that do not start
+# through the entrypoint (docker exec). Shells that did inherit AMENT_PREFIX_PATH from it.
+if [ -z "$AMENT_PREFIX_PATH" ]; then
+  source "/opt/ros/$ROS_DISTRO/setup.bash"
+  if [ -f /workspace/install/setup.bash ]; then source /workspace/install/setup.bash; fi
+fi
+
 export LS_OPTS='--color=auto'
 alias ls='ls ${LS_OPTS}'
 alias rd="rosdep install -i --from-path src --rosdistro $ROS_DISTRO -y"
