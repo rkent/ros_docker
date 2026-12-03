@@ -14,9 +14,14 @@ ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
 # Shift to get the command arguments (everything after distro name)
 shift
 
+# Allocate a TTY only when there is one (scripts, CI and agents run without one,
+# and "docker run -t" then fails with "the input device is not a TTY").
+TTY_ARGS="-i"
+if [ -t 0 ] && [ -t 1 ]; then TTY_ARGS="-it"; fi
+
 RANDOM_NUM=$(( (RANDOM) + 1 ))
 HOSTNAME=${DISTRO}-${VARIANT}-${RANDOM_NUM}
-docker run -it --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
+docker run ${TTY_ARGS} --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume ./:/workspace \
   --volume /home/$(whoami)/.ros:/home/$(whoami)/.ros \
   --volume /dev/shm:/dev/shm \
