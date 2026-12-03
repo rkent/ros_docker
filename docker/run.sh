@@ -7,6 +7,19 @@ set -x
 CONFIG_DIR=config_docker
 if [ ! -d "$CONFIG_DIR" ]; then CONFIG_DIR=.; fi
 if [ -f $CONFIG_DIR/extra_run.bash ]; then source $CONFIG_DIR/extra_run.bash; fi
+
+# Pass the variables in the workspace's .env (lines like "export NAME=value") into the
+# container. Tracing is off while it is read, so set -x does not print the values.
+ENV_ARGS=()
+if [ -f .env ]; then
+  { set +x; } 2>/dev/null
+  set -a; source ./.env; set +a
+  for name in $(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=.*/\2/p' .env); do
+    ENV_ARGS+=(-e "$name")
+  done
+  set -x
+fi
+
 DISTRO=${1:-jazzy}
 VARIANT=${VARIANT:-ros-base}
 ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
@@ -30,5 +43,6 @@ docker run ${TTY_ARGS} --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
   -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID} \
   ${EXTRA_RUN_ARGS:-} \
+  "${ENV_ARGS[@]}" \
   ros-local:${DISTRO}-${VARIANT} \
   "$@"
