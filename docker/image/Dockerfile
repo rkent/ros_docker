@@ -58,10 +58,13 @@ RUN echo "${GITCONFIG}" > /home/${USERNAME}/.gitconfig
 # Get rid of of opening sudo message.
 RUN touch ~/.sudo_as_admin_successful
 
-# Install ros workspace dependencies from a copied package.xml
+# Install ros workspace dependencies from a copied package.xml. Refresh the apt index in the same
+# step: the one from the apt layer above may be cached from an earlier build, and apt then asks
+# for package versions the mirrors no longer have.
 RUN rosdep update
 COPY --chown=$USER_UID:$USER_GID .packages/ /tmp/packages/
-RUN --mount=type=bind,source=.packages/,target=/tmp/packages rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} \
+RUN --mount=type=bind,source=.packages/,target=/tmp/packages sudo apt-get update \
+  && rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} \
   || echo "WARNING: rosdep install failed (see error above); continuing build with dependencies possibly missing."
 
 ARG BASHRC
