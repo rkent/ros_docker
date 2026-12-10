@@ -62,6 +62,12 @@ RUN touch ~/.sudo_as_admin_successful
 # step: the one from the apt layer above may be cached from an earlier build, and apt then asks
 # for package versions the mirrors no longer have.
 RUN rosdep update
+# Where PEP 668 applies, rosdep refuses to install pip keys unless pip may install into the system
+# Python, so allow that in pip's global configuration, as PIP_FIX does for the pip step above.
+# rosdep reads it from the [install] section of /etc/pip.conf. Unlike setting
+# PIP_BREAK_SYSTEM_PACKAGES for this step, it also holds for rosdep run later in the container
+# (the rd alias). Without it, rosdep install fails and leaves dependencies missing.
+RUN if [ -n "${PIP_FIX}" ]; then sudo pip config --global set install.break-system-packages true; fi
 COPY --chown=$USER_UID:$USER_GID .packages/ /tmp/packages/
 RUN --mount=type=bind,source=.packages/,target=/tmp/packages sudo apt-get update \
   && rosdep install -y --from-paths /tmp/packages --ignore-src --rosdistro ${DISTRO} \
