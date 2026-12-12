@@ -2,6 +2,8 @@
 # Parameter #1: distro name (default: jazzy)
 # Parameters #2+: command to execute (optional, defaults to interactive shell)
 # Environment: VARIANT - variant to use (default: ros-base)
+#              NETWORK - docker network mode (default: host; e.g. none to isolate)
+#              PID_MODE - host (default) or private (the container's own PID namespace)
 set -x
 # Workspace-specific config files live in ./config_docker (falls back to ./)
 CONFIG_DIR=config_docker
@@ -23,6 +25,10 @@ fi
 DISTRO=${1:-jazzy}
 VARIANT=${VARIANT:-ros-base}
 ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+NETWORK=${NETWORK:-host}
+PID_MODE=${PID_MODE:-host}
+PID_ARGS=""
+if [ "$PID_MODE" != "private" ]; then PID_ARGS="--pid=${PID_MODE}"; fi
 
 # Shift to get the command arguments (everything after distro name)
 shift
@@ -38,7 +44,7 @@ docker run ${TTY_ARGS} --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
   --volume ./:/workspace \
   --volume /home/$(whoami)/.ros:/home/$(whoami)/.ros \
   --volume /dev/shm:/dev/shm \
-  --net=host --ipc=host --pid=host \
+  --net=${NETWORK} --ipc=host ${PID_ARGS} \
   --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
   -e COLUMNS=$COLUMNS -e LINES=$LINES \
   -e ROS_DOMAIN_ID=${ROS_DOMAIN_ID} \
