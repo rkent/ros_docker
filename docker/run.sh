@@ -4,6 +4,8 @@
 # Environment: VARIANT - variant to use (default: ros-base)
 #              NETWORK - docker network mode (default: host; e.g. none to isolate)
 #              PID_MODE - host (default) or private (the container's own PID namespace)
+#              WORKSPACE_MOUNT - docker --volume spec for the workspace (default: ./:/workspace;
+#                e.g. /path/to/ws:/workspace:ro to mount another folder read-only)
 set -x
 # Workspace-specific config files live in ./config_docker (falls back to ./)
 CONFIG_DIR=config_docker
@@ -41,7 +43,7 @@ if [ -t 0 ] && [ -t 1 ]; then TTY_ARGS="-it"; fi
 RANDOM_NUM=$(( (RANDOM) + 1 ))
 HOSTNAME=${DISTRO}-${VARIANT}-${RANDOM_NUM}
 docker run ${TTY_ARGS} --rm --hostname ${HOSTNAME} --name ${HOSTNAME} \
-  --volume ./:/workspace \
+  --volume "${WORKSPACE_MOUNT:-./:/workspace}" \
   --volume /home/$(whoami)/.ros:/home/$(whoami)/.ros \
   --volume /dev/shm:/dev/shm \
   --net=${NETWORK} --ipc=host ${PID_ARGS} \

@@ -10,6 +10,9 @@ SCRIPT_DIR=`dirname $( readlink -m $( type -p $0 ))`
 # Parameter #1: base variant to load.
 DISTRO="${1:-jazzy}"
 VARIANT="${2:-ros-base}"
+# Environment: TAG_VARIANT - the image is tagged ros-local:<distro>-<TAG_VARIANT> (default:
+#              VARIANT), e.g. to keep a workspace's image apart from the plain one
+TAG_VARIANT="${TAG_VARIANT:-$VARIANT}"
 GITCONFIG="$(cat ~/.gitconfig || '')"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
 if [ -f $CONFIG_DIR/extra_bashrc.bash ]; then
@@ -62,7 +65,7 @@ docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg DISTRO=${DISTRO} \
   --build-arg USERNAME=$(whoami) \
   --build-arg UID=$(id -u) --build-arg GID=$(id -g) \
-  --build-arg VARIANT=${VARIANT} -t ros-local:${DISTRO}-${VARIANT} \
+  --build-arg VARIANT=${VARIANT} -t ros-local:${DISTRO}-${TAG_VARIANT} \
   --build-arg PIP_REQUIREMENTS="${PIP_REQUIREMENTS}" \
   --build-arg APT_REQUIREMENTS="${APT_REQUIREMENTS}" \
   --build-arg GITCONFIG="${GITCONFIG}" \
