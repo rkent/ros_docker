@@ -20,3 +20,24 @@ comments are allowed, and duplicate entries are installed once.
 Environment variables:
 - EXTRA_BUILD_ARGS: extra arguments added to the docker build command
 - EXTRA_RUN_ARGS: extra arguments added to the docker run command
+
+## The workspace's .env file
+If the workspace root has a `.env` file, `run.sh` passes the variables it sets
+(lines like `NAME=value` or `export NAME=value`) into the container. The file is
+sourced by bash on the host, so any commands in it are run: check the `.env` of
+a workspace you did not write. Keep `.env` out of git if it holds secrets.
+
+## Isolation
+The containers are meant for development, and are only loosely isolated from the
+host. Do not rely on them to contain untrusted code. By default:
+
+- they share the host's network, IPC and PID namespaces, and `/dev/shm`
+- they run with `SYS_PTRACE` and without the seccomp filter, so that debuggers work
+- the workspace and `~/.ros` are mounted from the host, writable
+- the container user has your user name and UID, and can use sudo without a password
+
+Environment variables for `run.sh` that tighten this:
+- NETWORK: docker network mode, e.g. `none` (default: `host`)
+- PID_MODE: `private` for the container's own PID namespace (default: `host`)
+- WORKSPACE_MOUNT: docker volume spec for the workspace, e.g. `./:/workspace:ro`
+  to mount it read-only (default: `./:/workspace`)
