@@ -1,0 +1,4 @@
+# Workspace environment variables, may hold secrets
+.env
+# package.xml copies made by build.sh
+.packages/

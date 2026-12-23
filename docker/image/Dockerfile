@@ -4,7 +4,6 @@ ARG VARIANT="ros-base"
 FROM ros:${DISTRO}-${VARIANT}
 ARG DISTRO="rolling"
 ARG VARIANT="ros-base"
-ARG GITCONFIG=""
 ARG USERNAME=ros
 ARG UID=1000
 ARG GID=1000
@@ -54,7 +53,10 @@ RUN echo "${ROSENTRYPOINT}" > /ros_entrypoint.sh
 
 USER ${USERNAME}
 
-RUN echo "${GITCONFIG}" > /home/${USERNAME}/.gitconfig
+ARG GIT_USER_NAME=""
+ARG GIT_USER_EMAIL=""
+RUN if [ -n "${GIT_USER_NAME}" ]; then git config --global user.name "${GIT_USER_NAME}"; fi
+RUN if [ -n "${GIT_USER_EMAIL}" ]; then git config --global user.email "${GIT_USER_EMAIL}"; fi
 # Get rid of of opening sudo message.
 RUN touch ~/.sudo_as_admin_successful
 

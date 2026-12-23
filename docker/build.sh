@@ -13,7 +13,10 @@ VARIANT="${2:-ros-base}"
 # Environment: TAG_VARIANT - the image is tagged ros-local:<distro>-<TAG_VARIANT> (default:
 #              VARIANT), e.g. to keep a workspace's image apart from the plain one
 TAG_VARIANT="${TAG_VARIANT:-$VARIANT}"
-GITCONFIG="$(cat ~/.gitconfig || '')"
+# Only the git identity goes into the image: the rest of ~/.gitconfig may hold credentials, and
+# build arguments can be read back with "docker history".
+GIT_USER_NAME="$(git config --global user.name)"
+GIT_USER_EMAIL="$(git config --global user.email)"
 BASHRC="$(cat $SCRIPT_DIR/image/bashrc || '')"
 if [ -f $CONFIG_DIR/extra_bashrc.bash ]; then
   EXTRA_BASHRC="$(cat $CONFIG_DIR/extra_bashrc.bash)"
@@ -68,7 +71,8 @@ docker build -f $SCRIPT_DIR/image/Dockerfile \
   --build-arg VARIANT=${VARIANT} -t ros-local:${DISTRO}-${TAG_VARIANT} \
   --build-arg PIP_REQUIREMENTS="${PIP_REQUIREMENTS}" \
   --build-arg APT_REQUIREMENTS="${APT_REQUIREMENTS}" \
-  --build-arg GITCONFIG="${GITCONFIG}" \
+  --build-arg GIT_USER_NAME="${GIT_USER_NAME}" \
+  --build-arg GIT_USER_EMAIL="${GIT_USER_EMAIL}" \
   --build-arg BASHRC="${BASHRC}" \
   --build-arg ROSENTRYPOINT="${ROSENTRYPOINT}" \
   --build-arg EARLY_BUILD_RUN="${EARLY_BUILD_RUN:-}" \
